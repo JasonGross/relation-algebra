@@ -36,7 +36,7 @@ Ltac to_prop :=
 Section FHRelType.
   Variables A B : finType.
   Definition fhrel_type := A -> B -> bool.
-  Definition fhrel_of of phant A & phant B := fhrel_type.
+  Definition fhrel_of (_ : phant A) (_ : phant B) := fhrel_type.
 End FHRelType.
 
 Notation "{ 'fhrel' A & B }" := (fhrel_of (Phant A) (Phant B))
@@ -211,15 +211,15 @@ Definition oneE := (hrel_oneE,fhrel_oneE).
 (** The following is required since [top' x y] tries to infer an
 [hrel] instance and then fails with a universe inconsistency as finite
 types to not necessarily live in [Set] *)
-Definition ftop_def (A B : finType) of phant A & phant B := 
+Definition ftop_def (A B : finType) (_ : phant A) (_ : phant B) := 
   (@top (@mor fhrel_monoid_ops A B)).
 Abbreviation ftop A B := (ftop_def (Phant A) (Phant B)).
 
-Definition fzero_def (A B : finType) of phant A & phant B := 
+Definition fzero_def (A B : finType) (_ : phant A) (_ : phant B) := 
   (@bot (@mor fhrel_monoid_ops A B)).
 Abbreviation fzero A B := (fzero_def (Phant A) (Phant B)).
 
-Definition fone_def (A : finType) of phant A := 
+Definition fone_def (A : finType) (_ : phant A) := 
   (@one fhrel_monoid_ops A).
 Abbreviation fone A := (fone_def (Phant A)).
 
@@ -284,16 +284,18 @@ Proof. exact: eq_card_prod. Qed.
 
 Lemma fhrel_card1 : #|fone aT| = #|aT|.
 Proof.
-  rewrite -(on_card_preimset (f := (fun x => (x,x)))).
-  - rewrite eq_cardT ?cardT //= => x. by rewrite !inE oneE eqxx.
-  - exists fst => //= [[x y]]. by rewrite inE oneE /= => /eqP->.
+  have bij_diag : {on fone aT, bijective (fun x : aT => (x,x))}.
+  { exists fst => //= [[x y]]. by rewrite inE oneE /= => /eqP->. }
+  rewrite -(on_card_preimset (f := (fun x => (x,x)))) //.
+  rewrite eq_cardT ?cardT //= => x. by rewrite !inE oneE eqxx.
 Qed.
 
 Lemma card_cnv e : #|e^°| = #|e|.
 Proof. 
-  rewrite -(on_card_preimset (f := (fun x => (x.2,x.1)))).
-  - apply: eq_card => [[x y]]. by rewrite !inE.
-  - apply: onW_bij. apply: (Bijective (g := fun x => (x.2,x.1))); by case.
+  have bij_swap : {on e^°, bijective (fun x : aT * rT => (x.2,x.1))}.
+  { apply: onW_bij. apply: (Bijective (g := fun x => (x.2,x.1))); by case. }
+  rewrite -(on_card_preimset (f := (fun x => (x.2,x.1)))) //.
+  apply: eq_card => [[x y]]. by rewrite !inE.
 Qed.
 
 Lemma card_cup e1 e2 : #|e1 + e2| = #|e1| + #|e2| - #|e1 ∩ e2|.
@@ -310,10 +312,11 @@ Definition ran e := [pred y | [exists x, e x y]].
 
 Lemma card_dom e : #|dom e| = #|e ⋅ ftop rT unit|.
 Proof.
-  rewrite -[in RHS](on_card_preimset (f := (fun x : aT => (x,tt)))).
-  - apply: eq_card => x. rewrite !inE /dot /=. 
-    by apply/eq_bool_iff;to_prop; firstorder.
-  - apply: onW_bij. by apply: (Bijective (g := fst)) => [|[? []]].
+  have bij_pairtt : {on e⋅ftop rT unit, bijective (fun x : aT => (x,tt))}.
+  { apply: onW_bij. by apply: (Bijective (g := fst)) => [|[? []]]. }
+  rewrite -[in RHS](on_card_preimset (f := (fun x : aT => (x,tt)))) //.
+  apply: eq_card => x. rewrite !inE /dot /=. 
+  by apply/eq_bool_iff;to_prop; firstorder.
 Qed.
 
 End CardinalityBase.

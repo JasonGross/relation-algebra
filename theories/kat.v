@@ -24,7 +24,14 @@ Class ops := mk_ops {
 Coercion kar: ops >-> monoid.ops.
 (** we use [[p]] to denote the injection of the test [p] into the Kleene algebra *)
 Notation " [ p ] " := (inj p): ra_terms. 
-Notation " [ ! p ] " := (inj (neg p)): ra_terms.
+(* the explicit level is needed for compatibility with the homograph
+   [ ! _ ] that Rocq's ssripat_scope has declared since Coq 8.20
+   (theories/ssr/ssreflect_rw.v, formerly theories/ssr/ssreflect.v), and
+   which puts its argument at level 200.  Without it the two grammar
+   entries disagree and whichever is declared second is rejected.  This
+   is not specific to Rocq dev -- it also breaks --enable-ssr builds on
+   9.0 and 9.1, where fhrel.v loads mathcomp's ssreflect after kat. *)
+Notation " [ ! p ] " := (inj (neg p)) (p at level 200): ra_terms.
 
 (* -- failed attempts to declare [inj] as a coercion -- *)
 (* SubClass car' {X} n := @car (@tst X n). *)
