@@ -24,7 +24,11 @@ Class ops := mk_ops {
 Coercion kar: ops >-> monoid.ops.
 (** we use [[p]] to denote the injection of the test [p] into the Kleene algebra *)
 Notation " [ p ] " := (inj p): ra_terms. 
-Notation " [ ! p ] " := (inj (neg p)): ra_terms.
+(* the explicit level for [p] is needed so that this notation is compatible
+   with the homograph [ ! _ ] from Corelib's ssripat_scope (Rocq >= 9.4);
+   without it, the two declarations disagree on the entry level and Rocq
+   rejects the second one. *)
+Notation " [ ! p ] " := (inj (neg p)) (p at level 200): ra_terms.
 
 (* -- failed attempts to declare [inj] as a coercion -- *)
 (* SubClass car' {X} n := @car (@tst X n). *)
