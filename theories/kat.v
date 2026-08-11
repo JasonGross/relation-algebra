@@ -25,12 +25,16 @@ Coercion kar: ops >-> monoid.ops.
 (** we use [[p]] to denote the injection of the test [p] into the Kleene algebra *)
 Notation " [ p ] " := (inj p): ra_terms. 
 (* the explicit level is needed for compatibility with the homograph
-   [ ! _ ] that Rocq's ssripat_scope has declared since Coq 8.20
-   (theories/ssr/ssreflect_rw.v, formerly theories/ssr/ssreflect.v), and
-   which puts its argument at level 200.  Without it the two grammar
-   entries disagree and whichever is declared second is rejected.  This
-   is not specific to Rocq dev -- it also breaks --enable-ssr builds on
-   9.0 and 9.1, where fhrel.v loads mathcomp's ssreflect after kat. *)
+   [ ! _ ] that Rocq's ssripat_scope has declared since Coq 8.20, with its
+   argument at level 200 (theories/Corelib/ssr/ssreflect_rw.v since 9.3;
+   theories/Corelib/ssr/ssreflect.v on 9.1 and 9.2; theories/ssr/ssreflect.v
+   on 8.20 and 9.0).  Declaring [ ! _ ] here without a level fixes the
+   grammar entry at the default, and the ssripat declaration is then the one
+   rejected, when it comes second -- which is the order fhrel.v uses, since
+   it requires kat before mathcomp's ssreflect.  (The reverse order happens
+   to work: a declaration that gives no level inherits the existing entry's.)
+   This is not specific to Rocq dev; the clash reproduces on 9.0.0 and
+   9.1.1 too. *)
 Notation " [ ! p ] " := (inj (neg p)) (p at level 200): ra_terms.
 
 (* -- failed attempts to declare [inj] as a coercion -- *)
